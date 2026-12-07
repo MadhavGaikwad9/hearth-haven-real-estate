@@ -1,78 +1,151 @@
-# Hearth & Haven
+# 🏡 Hearth & Heaven – Interactive 3D Real-Estate Website
 
-A polished, responsive real-estate discovery experience for exploring thoughtfully selected California homes. Built as a frontend-focused technical assignment with local property data and an original interactive architectural model.
+**Find a Place. Feel at Home.**
 
-## Features
+Hearth & Heaven is a modern, interactive 3D real-estate website designed to provide users with an engaging way to explore properties. It combines modern web technologies, immersive 3D visualization, and an elegant user interface to create a premium property-browsing experience.
 
-- Responsive home, explore, property details, about, and contact pages
-- Search listings by name or location; filter by property type and maximum price; sort by price
-- Saved homes persisted in `localStorage`
-- Original procedural 3D house model with orbit and zoom controls
-- 3D model loaded on demand, with a fallback for unsupported WebGL devices
-- Animated page transitions and accessible mobile navigation
-- Contact form validation that prepares a message in the visitor’s email app (no backend or data collection)
-- Route-specific page titles, meta descriptions, semantic landmarks, and reduced-motion support
-- Vercel-ready Vite production build
+## 🌐 Live Demo
 
-## Screenshots
+🔗 **Live Website:** [Add Your Vercel Deployment URL]
 
-The site is designed to be captured at both desktop and mobile widths. Add deployment screenshots to `public/screenshots/` and link them here after capturing the final Vercel build.
+📂 **GitHub Repository:** [Add Your GitHub Repository URL]
 
-## Tech stack
+## ✨ Key Features
 
-- React 19 and Vite
-- JavaScript (ES modules)
-- Tailwind CSS 4 and project-specific responsive CSS
-- React Router DOM
-- Three.js, React Three Fiber, and Drei
-- Framer Motion
-- Lucide React
-- Local JavaScript property data
+- **Modern UI/UX:** Clean, elegant, and premium real-estate website design.
+- **3D Property Visualization:** Interactive 3D house experience.
+- **Property Listings:** Display properties with images and essential information.
+- **Reusable Components:** Organized and reusable React components.
+- **Lazy Loading:** Optimized loading of 3D experiences.
+- **Responsive Design:** Designed for desktop, tablet, and mobile screens.
+- **Smooth Experience:** Focus on intuitive navigation and user-friendly interactions.
 
-## Run locally
+## 🛠️ Tech Stack
 
-Requirements: Node.js 20.19+ or 22.12+, plus npm.
+| Technology | Purpose |
+|---|---|
+| React.js | Frontend development |
+| Vite | Development and build tool |
+| JavaScript | Application functionality |
+| Three.js | 3D graphics |
+| React Three Fiber | 3D rendering in React |
+| CSS3 | Website styling |
+| Git & GitHub | Version control |
+| Vercel | Deployment |
+
+*This list should match the packages and technologies actually used in the project.*
+
+## 📁 Project Structure
+
+```text
+hearth-haven-real-estate/
+│
+├── public/
+│
+├── src/
+│   ├── assets/
+│   │
+│   ├── components/
+│   │   ├── Footer.jsx
+│   │   ├── Header.jsx
+│   │   ├── HouseScene.jsx
+│   │   ├── LazyHouseScene.jsx
+│   │   └── PropertyCard.jsx
+│   │
+│   ├── data/
+│   │   └── properties.js
+│   │
+│   ├── App.jsx
+│   ├── App.css
+│   ├── index.css
+│   └── main.jsx
+│
+├── .gitignore
+├── index.html
+├── package.json
+├── package-lock.json
+├── README.md
+├── vercel.json
+└── vite.config.js
+```
+
+## ⚙️ Installation & Setup
+
+Follow these steps to run the project locally.
+
+**1. Clone the repository**
+
+```bash
+git clone YOUR_GITHUB_REPOSITORY_URL
+```
+
+**2. Navigate to the project folder**
+
+```bash
+cd hearth-haven-real-estate
+```
+
+**3. Install dependencies**
 
 ```bash
 npm install
+```
+
+**4. Start the development server**
+
+```bash
 npm run dev
 ```
 
-Open the local URL printed by Vite (normally `http://localhost:5173`).
+**5. Open in your browser**
 
-## Quality checks
+Visit the local URL displayed in your terminal, usually:
+
+```text
+http://localhost:5173
+```
+
+## 🏗️ Production Build
+
+To create an optimized production build:
 
 ```bash
-npm run lint
 npm run build
+```
+
+To preview the production build locally:
+
+```bash
 npm run preview
 ```
 
-The production output is generated in `dist/`.
+## 🚀 Deployment
 
-## Project structure
+The project is configured for deployment using **Vercel**.
 
-```text
-src/
-  components/       Shared navigation, footer, listing card, and lazy 3D scene
-  data/             Local property listings
-  assets/           Application assets
-  App.jsx           Pages, routes, page metadata, and shared app state
-  index.css         Tailwind import and responsive design system
-  main.jsx          React and router entry point
-public/             Static assets
-```
+1. Push the project to GitHub.
+2. Import the GitHub repository into Vercel.
+3. Select Vite as the framework preset.
+4. Configure the build command as `npm run build`.
+5. Set the output directory as `dist`.
+6. Deploy the application.
 
-## Deployment on Vercel
+## 🎯 Project Objective
 
-1. Push this repository to GitHub.
-2. In Vercel, choose **Add New → Project** and import the repository.
-3. Keep the detected Vite settings: build command `npm run build`, output directory `dist`.
-4. Deploy. No environment variables or backend services are required.
-5. Add the resulting public deployment URL here and capture final desktop/mobile screenshots for `public/screenshots/`.
+The objective of Hearth & Heaven is to demonstrate how modern frontend technologies and 3D visualization can improve the digital real-estate experience.
 
-There is no live demo URL yet; deployment requires a connected GitHub repository and Vercel account.
+This project showcases practical skills in React development, component architecture, 3D web experiences, responsive UI design, and modern deployment workflows.
 
-## Content and model notes
+## 👨‍💻 Developer
 
-Property listings are sample content in `src/data/properties.js`. Listing photography is loaded from Unsplash URLs. The 3D house is an original procedural architectural study; property detail pages identify it as illustrative rather than an exact model of a listed home.
+**Madhav Gaikwad**
+
+Software Developer | B.Tech CSE Student
+
+- GitHub: https://github.com/MadhavGaikwad9
+
+---
+
+⭐ If you find this project interesting, consider giving the repository a star!
+
+**Hearth & Heaven – Find a Place. Feel at Home.**
