@@ -5,6 +5,7 @@ import { Heart, Menu, X } from 'lucide-react'
 const links = [
   { to: '/', label: 'Home' },
   { to: '/explore', label: 'Properties' },
+  { to: '/residences', label: 'The residences' },
   { to: '/about', label: 'Our story' },
   { to: '/contact', label: 'Contact' },
 ]
@@ -25,14 +26,14 @@ export default function Header({ favoriteCount }) {
               {label}
             </NavLink>
           ))}
-          <Link className="mobile-contact" to="/contact" onClick={() => setMenuOpen(false)}>Book a visit <span>↗</span></Link>
+          <Link className="mobile-contact" to="/book-viewing" onClick={() => setMenuOpen(false)}>Book a viewing <span>↗</span></Link>
         </nav>
         <div className="header-actions">
           <Link className="saved-link" to="/saved" aria-label={`${favoriteCount} saved ${favoriteCount === 1 ? 'property' : 'properties'}`}>
             <Heart size={17} strokeWidth={1.6} />
             <span className="saved-count">{favoriteCount}</span>
           </Link>
-          <Link className="button button-dark header-cta" to="/contact">Book a visit <span>↗</span></Link>
+          <Link className="button button-dark header-cta" to="/book-viewing">Book a viewing <span>↗</span></Link>
           <button
             className="menu-toggle"
             type="button"

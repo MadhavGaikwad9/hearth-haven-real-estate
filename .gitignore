@@ -1,6 +1,8 @@
 
 # Dependencies
 node_modules/
+.vite/
+.vercel/
 
 # Build files
 dist/
@@ -10,6 +12,7 @@ build/
 .env
 .env.*
 !.env.example
+!**/.env.example
 
 # Logs
 *.log
@@ -28,3 +31,10 @@ Thumbs.db
 # Temporary files
 *.tmp
 .cache/
+
+# Bun backend runtime data
+backend/data/
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm

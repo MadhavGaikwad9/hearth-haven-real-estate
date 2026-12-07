@@ -1,12 +1,20 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { ArrowDown, ArrowRight, ArrowUpRight, Check, ChevronDown, Compass, House, MapPin, MoveUpRight, ShieldCheck, Sparkles } from 'lucide-react'
+import { ArrowDown, ArrowRight, ArrowUpRight, Check, ChevronDown, Compass, House, MapPin, MoveUpRight, ShieldCheck, Sparkles, Sun, Sunset, Moon, BedDouble, Bath, Expand, CalendarDays, Clock3 } from 'lucide-react'
 import Header from './components/Header'
 import Footer from './components/Footer'
 import LazyHouseScene from './components/LazyHouseScene'
+import LazyResidentialScene from './components/LazyResidentialScene'
+import LazyRoomTour from './components/LazyRoomTour'
+import { ROOM_TOURS } from './components/roomTourRooms'
 import PropertyCard from './components/PropertyCard'
 import { formatPrice, properties } from './data/properties'
+import { FLOOR_COUNT, TOWERS, getApartmentById, getApartmentsForFloor } from '../shared/apartments'
+import { getResidenceDate } from '../shared/residenceDate'
+import FloorPicker from './components/FloorPicker'
+import FloorOverview from './components/FloorOverview'
+import ApartmentFloorPlan from './components/ApartmentFloorPlan'
 
 const pageMotion = { initial: { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.45, ease: 'easeOut' } }
 function Page({ children, className = '' }) {
@@ -84,6 +92,195 @@ function AboutPage() {
   return <Page className="about-page"><section className="about-hero"><div><span className="eyebrow"><span className="eyebrow-dot" /> A little about us</span><h1>Home is more<br />than <em>an address.</em></h1><p>It’s the feeling you get when you walk through the door. We’re here to help you find it.</p><Link to="/explore" className="button button-dark">Meet the collection <ArrowUpRight size={15} /></Link></div><img src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1300&q=85" alt="Calm, welcoming contemporary home" /></section><section className="about-manifesto"><span className="eyebrow">Our point of view</span><h2>We believe the best homes aren’t just seen.<br />They’re <em>felt.</em></h2><p>Hearth & Haven began with a simple idea: finding a home deserves the same care as making one. So we built a small, human-first real estate practice around the things that matter — thoughtful spaces, honest conversations, and the kind of local knowledge you can’t get from a listing page.</p></section><section className="mission-grid"><article><span>01 / OUR MISSION</span><h3>Make finding home feel like coming home.</h3><p>We bring a softer touch to a big life decision: clear advice, personal care, and homes we’d love to live in ourselves.</p></article><article><span>02 / OUR VISION</span><h3>Better places make better lives.</h3><p>We imagine a real estate experience that puts people first — more rooted in community, more considered by design.</p></article></section><section className="about-image-band"><img src="https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1800&q=85" alt="A beautiful home nestled among trees" loading="lazy" /><span>THE GOOD LIFE, FOUND HERE · OJAI, CALIFORNIA</span></section><section className="about-closing"><div><span className="eyebrow">The way we work</span><h2>Human first.<br /><em>Always.</em></h2></div><div><p>We’re not here to show you everything. We’re here to listen, get to know what matters, and find the place that makes sense for the life you’re building.</p><Link to="/contact" className="text-link">Tell us what you’re looking for <ArrowUpRight size={15} /></Link></div></section></Page>
 }
 
+function ResidencePage() {
+  const [selectedTower, setSelectedTower] = useState(TOWERS[0].id)
+  const [selectedFloor, setSelectedFloor] = useState(4)
+  const [hoveredFloor, setHoveredFloor] = useState(null)
+  const [selectedApartmentId, setSelectedApartmentId] = useState('')
+  const [lighting, setLighting] = useState('day')
+  const [room, setRoom] = useState(ROOM_TOURS[0].id)
+  const roomIndex = ROOM_TOURS.findIndex((item) => item.id === room)
+  const activeRoom = ROOM_TOURS[roomIndex] || ROOM_TOURS[0]
+  const apartments = useMemo(() => getApartmentsForFloor(selectedTower, selectedFloor), [selectedTower, selectedFloor])
+  const selectedApartment = apartments.find((apartment) => apartment.id === selectedApartmentId)
+    || apartments.find((apartment) => apartment.status === 'Available')
+    || apartments[0]
+  const tower = TOWERS.find((item) => item.id === selectedTower) || TOWERS[0]
+
+  function chooseTower(towerId) {
+    setSelectedTower(towerId)
+    setSelectedApartmentId('')
+  }
+  function chooseFloor(towerId, floor) {
+    setSelectedTower(towerId)
+    setSelectedFloor(floor)
+    setSelectedApartmentId('')
+  }
+
+  return (
+    <Page className="residence-page">
+      <section className="residence-hero">
+        <div className="residence-titlebar">
+          <div><span className="eyebrow eyebrow-light"><span className="eyebrow-dot" /> A considered collection of homes</span><h1>Hearth <em>&</em> Haven</h1><p>Find a Place. Feel at Home.</p></div>
+          <nav className="residence-quick-links" aria-label="Residence information"><a href="#residence-story">About</a><Link to="/contact">Contact</Link><Link className="residence-book-link" to="/book-viewing">Book a viewing <ArrowUpRight size={14} /></Link></nav>
+        </div>
+        <div className="residence-explorer">
+          <FloorPicker
+            selectedTower={selectedTower}
+            selectedFloor={selectedFloor}
+            hoveredFloor={hoveredFloor}
+            onTowerChange={chooseTower}
+            onFloorSelect={(floor) => chooseFloor(selectedTower, floor)}
+            onFloorHover={setHoveredFloor}
+          />
+          <div className="residence-scene-panel">
+            <div className="residence-scene-topline"><span>THE RESIDENCES · CALIFORNIA</span><span>01 — 08 LEVELS</span></div>
+            <div className="residence-scene-frame">
+              <LazyResidentialScene
+                selectedTower={selectedTower}
+                selectedFloor={selectedFloor}
+                hoveredFloor={hoveredFloor}
+                lighting={lighting}
+                onSelect={chooseFloor}
+                onHover={setHoveredFloor}
+              />
+              <div className="residence-scene-instruction"><span aria-hidden="true">↻</span> Drag to orbit · Scroll to zoom · Select a floor</div>
+            </div>
+            <div className="residence-scene-footer"><span>{tower.name} · Floor {String(selectedFloor).padStart(2, '0')}</span><div className="lighting-switch" role="group" aria-label="Set scene lighting">
+              {[['day', Sun, 'Day'], ['sunset', Sunset, 'Sunset'], ['night', Moon, 'Night']].map(([value, Icon, label]) => <button key={value} type="button" className={lighting === value ? 'is-selected' : ''} aria-pressed={lighting === value} onClick={() => setLighting(value)}><Icon size={14} /><span>{label}</span></button>)}
+            </div></div>
+          </div>
+        </div>
+        <a className="residence-scroll-link" href="#floor-experience"><span>SCROLL TO EXPLORE</span><ArrowDown size={14} /></a>
+      </section>
+
+      <section className="residence-intro" id="residence-story">
+        <span className="eyebrow">A home above the everyday</span>
+        <h2>Room to breathe.<br /><em>Space to belong.</em></h2>
+        <p>Two thoughtfully designed towers, a little more green between the buildings, and homes made for the rhythm of real life. Choose a level to find the apartment that feels like yours.</p>
+        <div className="residence-intro-facts"><span><strong>02</strong> residential towers</span><i /><span><strong>{String(FLOOR_COUNT).padStart(2, '0')}</strong> considered floors</span><i /><span><strong>04</strong> layouts per level</span></div>
+      </section>
+
+      <section className="floor-experience" id="floor-experience">
+        <div className="floor-experience-heading"><div><span className="eyebrow">Your floor, your way</span><h2>A closer look at <em>home.</em></h2></div><span className="floor-heading-count">LEVEL {String(selectedFloor).padStart(2, '0')} / {String(FLOOR_COUNT).padStart(2, '0')}</span></div>
+        <FloorOverview
+          apartments={apartments}
+          selectedApartmentId={selectedApartment.id}
+          onSelectApartment={setSelectedApartmentId}
+          towerName={tower.name}
+          floor={selectedFloor}
+        />
+        <div className="apartment-details-card" aria-live="polite">
+          <div className="apartment-card-index"><span>SELECTED RESIDENCE</span><strong>{selectedApartment.id}</strong></div>
+          <div className="apartment-card-name"><span className="eyebrow">{selectedApartment.status} · {selectedApartment.plan.replace('-', ' ')}</span><h3>{selectedApartment.type}</h3></div>
+          <div className="apartment-card-spec"><span><BedDouble size={15} />{selectedApartment.bedrooms} {selectedApartment.bedrooms === 1 ? 'bed' : 'beds'}</span><span><Bath size={15} />{selectedApartment.bathrooms} {selectedApartment.bathrooms === 1 ? 'bath' : 'baths'}</span><span>{selectedApartment.balconies} {selectedApartment.balconies === 1 ? 'balcony' : 'balconies'}</span><span><Expand size={14} />{selectedApartment.area.toLocaleString()} sq ft</span></div>
+          <div className="apartment-card-actions"><a className="button button-dark" href="#apartment-plan">View floor plan <ArrowUpRight size={15} /></a>{selectedApartment.status === 'Available' ? <Link className="text-link" to={`/book-viewing?apartment=${encodeURIComponent(selectedApartment.id)}`}>Book this residence <ArrowUpRight size={14} /></Link> : <span className="apartment-reserved-note">Currently reserved</span>}</div>
+        </div>
+        <ApartmentFloorPlan apartment={selectedApartment} />
+      </section>
+
+      <section className="room-tour-section" aria-labelledby="room-tour-title">
+        <div className="room-tour-copy"><span className="eyebrow eyebrow-light">Make yourself at home</span><h2 id="room-tour-title">Take a room<br /><em>for a spin.</em></h2><p>Look around as if you were standing right here. Drag to turn your view, then step into another room when you’re ready.</p><div className="room-tour-tabs" role="group" aria-label="Choose a room to tour">
+          {ROOM_TOURS.map(({ id, title }) => <button type="button" aria-pressed={room === id} className={room === id ? 'is-selected' : ''} key={id} onClick={() => setRoom(id)}>{title}<ArrowUpRight size={14} /></button>)}
+        </div><span className="room-tour-hint">Drag to look around · Pinch to zoom on mobile</span></div>
+        <div className="room-tour-view"><div className="room-tour-caption" aria-live="polite"><span>{String(roomIndex + 1).padStart(2, '0')} / {activeRoom.title.toUpperCase()}</span><span>360° ROOM TOUR</span></div><LazyRoomTour room={room} /><p className="room-scene-hint">Drag to rotate your view</p></div>
+      </section>
+
+      <section className="residence-closing"><div><span className="eyebrow">The next step is yours</span><h2>Somewhere to<br /><em>come home to.</em></h2></div><div><p>Let us show you around. Choose a time that works and our team will be in touch to confirm your viewing.</p><Link className="button button-dark" to={`/book-viewing?apartment=${encodeURIComponent(selectedApartment.id)}`}>Book your viewing <ArrowUpRight size={15} /></Link></div></section>
+    </Page>
+  )
+}
+
+function BookingPage() {
+  const [searchParams] = useSearchParams()
+  const availableApartments = useMemo(() => TOWERS.flatMap((tower) => Array.from({ length: FLOOR_COUNT }, (_, index) => getApartmentsForFloor(tower.id, index + 1)).flat()).filter((apartment) => apartment.status === 'Available'), [])
+  const requestedApartment = getApartmentById(searchParams.get('apartment') || '')
+  const [apartmentId, setApartmentId] = useState(() => requestedApartment?.status === 'Available' ? requestedApartment.id : availableApartments[0]?.id || '')
+  const [submitting, setSubmitting] = useState(false)
+  const [success, setSuccess] = useState('')
+  const [error, setError] = useState('')
+  const requestId = useRef('')
+  const submittingLock = useRef(false)
+  const formRef = useRef(null)
+
+  function resetIdempotencyKey() {
+    requestId.current = ''
+    setSuccess('')
+    setError('')
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault()
+    if (!formRef.current?.reportValidity()) return
+    if (submittingLock.current) return
+    submittingLock.current = true
+    setSubmitting(true)
+    setError('')
+    const formData = new FormData(event.currentTarget)
+    const payload = {
+      fullName: String(formData.get('fullName') || '').trim(),
+      email: String(formData.get('email') || '').trim(),
+      phone: String(formData.get('phone') || '').trim(),
+      preferredDate: String(formData.get('preferredDate') || ''),
+      preferredTime: String(formData.get('preferredTime') || ''),
+      apartmentId,
+      message: String(formData.get('message') || '').trim(),
+    }
+
+    try {
+      const phoneDigits = payload.phone.replace(/\D/g, '')
+      if (!/^[+]?[0-9\s().-]{7,24}$/.test(payload.phone) || phoneDigits.length < 7 || phoneDigits.length > 15) {
+        throw new Error('Enter a valid phone number.')
+      }
+      if (!requestId.current) requestId.current = crypto.randomUUID()
+      const apiBase = import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? 'http://localhost:3001' : '')
+      const baseUrl = apiBase.replace(/\/+$/, '')
+      const response = await fetch(`${baseUrl}/api/bookings`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': requestId.current },
+        body: JSON.stringify(payload),
+      })
+      const result = await response.json().catch(() => null)
+      if (!response.ok) throw new Error(result?.error || 'We could not submit your viewing request. Please try again.')
+      setSuccess(result?.message || 'Your viewing request was sent successfully.')
+      requestId.current = ''
+      formRef.current?.reset()
+      setApartmentId(availableApartments[0]?.id || '')
+    } catch (submitError) {
+      setError(submitError instanceof Error ? submitError.message : 'Something went wrong while sending your request.')
+    } finally {
+      submittingLock.current = false
+      setSubmitting(false)
+    }
+  }
+
+  return (
+    <Page className="booking-page">
+      <section className="booking-intro"><span className="eyebrow"><span className="eyebrow-dot" /> A good place to begin</span><h1>Come see<br /><em>how it feels.</em></h1><p>Tell us when you’d like to visit. A member of our team will confirm your appointment by email.</p><span className="intro-index">PRIVATE VIEWINGS · HEARTH & HAVEN</span></section>
+      <section className="booking-layout">
+        <div className="booking-aside"><span className="eyebrow">A little more about the visit</span><h2>Let’s find a time<br />that feels <em>right.</em></h2><p>We’ll walk you through the residence, answer your questions, and give you room to take it all in.</p><div className="booking-assurance"><CalendarDays size={18} /><span><strong>Personal confirmation</strong><br />We’ll email you to confirm the details.</span></div><div className="booking-assurance"><Clock3 size={18} /><span><strong>Thoughtful, unhurried tours</strong><br />Visits are arranged by appointment.</span></div><Link to="/residences" className="text-link">Back to the residences <ArrowUpRight size={15} /></Link></div>
+        <form ref={formRef} className="booking-form" onSubmit={handleSubmit} onChange={resetIdempotencyKey} noValidate aria-busy={submitting}>
+          <span className="eyebrow">Request a private viewing</span>
+          <div className="booking-fields booking-fields-two">
+            <label>Full name<input name="fullName" autoComplete="name" maxLength="100" placeholder="Your name" required /></label>
+            <label>Email address<input name="email" type="email" autoComplete="email" maxLength="254" placeholder="you@example.com" required /></label>
+            <label>Phone number<input name="phone" type="tel" autoComplete="tel" maxLength="24" placeholder="+1 (555) 000-0000" required /></label>
+            <label>Preferred date<input name="preferredDate" type="date" min={getResidenceDate()} required /></label>
+            <label>Preferred time<select name="preferredTime" defaultValue="" required><option value="" disabled>Select a time</option>{['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'].map((time) => <option value={time} key={time}>{new Date(`2000-01-01T${time}:00`).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</option>)}</select></label>
+            <label>Selected apartment<select name="apartmentId" value={apartmentId} onChange={(event) => { setApartmentId(event.target.value); resetIdempotencyKey() }} required>{TOWERS.map((tower) => <optgroup label={tower.name} key={tower.id}>{availableApartments.filter((apartment) => apartment.towerId === tower.id).map((apartment) => <option value={apartment.id} key={apartment.id}>{apartment.id} · Floor {apartment.floor} · {apartment.bedrooms} bed · {apartment.area.toLocaleString()} sq ft</option>)}</optgroup>)}</select></label>
+          </div>
+          <p className="booking-timezone-note">Viewing times are listed in Pacific Time.</p>
+          <label className="booking-message-label">Anything you’d like us to know?<textarea name="message" rows="4" maxLength="2000" placeholder="Questions, accessibility needs, or something you’re especially looking forward to…" required /></label>
+          {error && <p className="form-message form-error" role="alert">{error}</p>}
+          {success && <p className="form-message form-success" role="status">{success}</p>}
+          <button className="button button-dark booking-submit" type="submit" disabled={submitting || availableApartments.length === 0}>{submitting ? 'Sending your request…' : 'Request a viewing'}<ArrowUpRight size={15} /></button>
+          <p className="booking-privacy">Your details are used only to arrange this viewing. We don’t store them in the website database.</p>
+        </form>
+      </section>
+    </Page>
+  )
+}
+
 function ContactPage() {
   const [submitted, setSubmitted] = useState(false)
   const [error, setError] = useState('')
@@ -133,11 +330,13 @@ export default function App() {
       '/saved': 'Saved homes — Hearth & Haven',
       '/about': 'Our story — Hearth & Haven',
       '/contact': 'Get in touch — Hearth & Haven',
+      '/residences': 'The residences — Hearth & Haven',
+      '/book-viewing': 'Book a viewing — Hearth & Haven',
     }[path] || 'Page not found — Hearth & Haven')
     document.title = pageTitle
     const description = document.querySelector('meta[name="description"]')
-    if (description) description.setAttribute('content', property ? `${property.name} in ${property.location}. Explore details, amenities, and an interactive 3D home model with Hearth & Haven.` : 'Thoughtfully chosen homes for the way you want to live. Explore the Hearth & Haven collection across California.')
+    if (description) description.setAttribute('content', property ? `${property.name} in ${property.location}. Explore details, amenities, and an interactive 3D home model with Hearth & Haven.` : path === '/residences' ? 'Explore Hearth & Haven residences in an interactive 3D building experience. Browse floors, apartment layouts, floor plans, and room tours.' : path === '/book-viewing' ? 'Request a private Hearth & Haven residence viewing. Choose your apartment, preferred date, and time.' : 'Thoughtfully chosen homes for the way you want to live. Explore the Hearth & Haven collection across California.')
   }, [location.pathname])
   function toggleFavorite(id) { setFavorites((current) => current.includes(id) ? current.filter((savedId) => savedId !== id) : [...current, id]) }
-  return <><a className="skip-link" href="#main-content">Skip to content</a><div id="top" /><Header favoriteCount={favorites.length} /><div id="main-content" tabIndex="-1"><Routes><Route path="/" element={<HomePage favorites={favorites} onToggleFavorite={toggleFavorite} />} /><Route path="/explore" element={<ExplorePage key={location.search} favorites={favorites} onToggleFavorite={toggleFavorite} />} /><Route path="/saved" element={<SavedPage favorites={favorites} onToggleFavorite={toggleFavorite} />} /><Route path="/property/:id" element={<PropertyPage favorites={favorites} onToggleFavorite={toggleFavorite} />} /><Route path="/about" element={<AboutPage />} /><Route path="/contact" element={<ContactPage />} /><Route path="*" element={<NotFoundPage />} /></Routes></div><Footer /></>
+  return <><a className="skip-link" href="#main-content">Skip to content</a><div id="top" /><Header favoriteCount={favorites.length} /><div id="main-content" tabIndex="-1"><Routes><Route path="/" element={<HomePage favorites={favorites} onToggleFavorite={toggleFavorite} />} /><Route path="/explore" element={<ExplorePage key={location.search} favorites={favorites} onToggleFavorite={toggleFavorite} />} /><Route path="/saved" element={<SavedPage favorites={favorites} onToggleFavorite={toggleFavorite} />} /><Route path="/property/:id" element={<PropertyPage favorites={favorites} onToggleFavorite={toggleFavorite} />} /><Route path="/about" element={<AboutPage />} /><Route path="/contact" element={<ContactPage />} /><Route path="/residences" element={<ResidencePage />} /><Route path="/book-viewing" element={<BookingPage />} /><Route path="*" element={<NotFoundPage />} /></Routes></div><Footer /></>
 }

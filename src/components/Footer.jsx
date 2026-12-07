@@ -13,8 +13,8 @@ export default function Footer() {
           <p>Find a place that feels like<br />it was always yours.</p>
         </div>
         <div className="footer-links">
-          <div><span className="footer-label">Explore</span><Link to="/explore">All homes</Link><Link to="/explore?type=Villa">Private villas</Link><Link to="/about">Our approach</Link></div>
-          <div><span className="footer-label">Get in touch</span><Link to="/contact">Start a conversation <ArrowUpRight size={13} /></Link><a href="mailto:hello@hearthandhaven.com">hello@hearthandhaven.com</a><a href="tel:+13235550148">+1 (323) 555-0148</a></div>
+          <div><span className="footer-label">Explore</span><Link to="/explore">All homes</Link><Link to="/residences">The residences</Link><Link to="/about">Our approach</Link></div>
+          <div><span className="footer-label">Get in touch</span><Link to="/book-viewing">Book a viewing <ArrowUpRight size={13} /></Link><Link to="/contact">Start a conversation</Link><a href="mailto:hello@hearthandhaven.com">hello@hearthandhaven.com</a></div>
         </div>
         <a className="back-top" href="#top" aria-label="Back to top"><MoveUpRight size={16} /></a>
       </div>
